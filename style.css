@@ -462,3 +462,85 @@ div[data-testid="stAlert"] { border-radius: 10px; }
   .header-dashboard { padding: 22px 20px; }
   .header-dashboard h1 { font-size: 24px; }
 }
+
+
+/* =========================================
+   FIX KONTROL INPUT: LIGHT/DARK MODE
+   Pastikan seluruh lapisan BaseWeb mengikuti
+   warna tema yang dikirim dari app.py.
+   ========================================= */
+
+/* Selectbox, multiselect, dan input BaseWeb */
+[data-testid="stSelectbox"] [data-baseweb="select"],
+[data-testid="stMultiSelect"] [data-baseweb="select"],
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stSelectbox"] [data-baseweb="select"] *,
+[data-testid="stMultiSelect"] [data-baseweb="select"] * {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stSelectbox"] input,
+[data-testid="stMultiSelect"] input {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+/* File uploader: area drop, tombol Browse, dan teks */
+[data-testid="stFileUploader"],
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section > div,
+[data-testid="stFileUploaderDropzone"],
+[data-testid="stFileUploaderDropzone"] > div {
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+    color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stFileUploader"] *,
+[data-testid="stFileUploaderDropzone"] * {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stFileUploader"] button {
+    background-color: __WARNA_PANEL__ !important;
+    border: 1px solid __WARNA_BORDER__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stFileUploader"] button:hover {
+    background-color: __WARNA_BORDER__ !important;
+}
+
+/* Input text dan area pencarian */
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stNumberInput"] input {
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+/* Placeholder tetap terbaca */
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stTextArea"] textarea::placeholder {
+    color: __WARNA_SUB__ !important;
+    -webkit-text-fill-color: __WARNA_SUB__ !important;
+}
+
+/* Dropdown yang sedang terbuka */
+[data-baseweb="popover"],
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="popover"] [role="option"] {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
