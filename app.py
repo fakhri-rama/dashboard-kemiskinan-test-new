@@ -438,7 +438,11 @@ with tab_korelasi:
     jumlah_pasangan.index = corr_labels
     jumlah_pasangan.columns = corr_labels
     with st.expander("Jumlah provinsi yang dihitung pada setiap pasangan indikator"):
-        st.dataframe(jumlah_pasangan, use_container_width=True)
+        st.dataframe(
+            jumlah_pasangan,
+            use_container_width=True,
+            theme="dark" if mode_gelap else "light",
+        )
         st.caption(
             "Jumlah dapat berbeda antar pasangan karena sebagian nilai "
             "tahun/wilayah belum tersedia."
@@ -612,6 +616,7 @@ with tab_perbandingan:
             st.dataframe(
                 pivot_compare,
                 use_container_width=True,
+                theme="dark" if mode_gelap else "light",
             )
 
             st.download_button(
@@ -677,6 +682,7 @@ with tab_data:
         tabel_tampil,
         hide_index=True,
         use_container_width=True,
+        theme="dark" if mode_gelap else "light",
     )
 
     st.download_button(
