@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from fitur_tambahan import peta_kemiskinan
 from utils import (
     DATA_PATH,
     KOLOM_DATA,
@@ -368,16 +369,25 @@ with tab_ringkasan:
         / "geo"
         / "indonesia_provinsi_bersih.geojson"
     )
-    if geo_path.exists():
-        st.info(
-            "GeoJSON tersedia, tetapi peta perlu disesuaikan dengan struktur "
-            "data multi-tahun sebelum ditampilkan agar nilai tahun tidak tertukar."
+    if not geo_path.exists():
+        st.error(
+            "File GeoJSON belum ditemukan. Pastikan file "
+            "`indonesia_provinsi_bersih.geojson` berada di folder `data/geo/`."
         )
     else:
-        st.info(
-            "Peta belum aktif karena file GeoJSON belum tersedia di "
-            "`data/geo/indonesia_provinsi_bersih.geojson`."
-        )
+        try:
+            data_peta = data_all[data_all["tahun"] == year].copy()
+            deck = peta_kemiskinan(data_peta, geo_path)
+            if deck is None:
+                st.warning(f"Data kemiskinan Maret tahun {year} belum tersedia untuk membuat peta.")
+            else:
+                st.pydeck_chart(deck, use_container_width=True, height=550)
+                st.caption(
+                    f"Peta menampilkan persentase penduduk miskin berdasarkan Susenas Maret {year}. "
+                    "Wilayah abu-abu menandakan nilai data tidak tersedia atau nama provinsi belum cocok."
+                )
+        except Exception as exc:
+            st.error(f"Peta gagal ditampilkan: {exc}")
 
 # =========================================================
 # TAB KORELASI DAN PENJELASAN HEATMAP
