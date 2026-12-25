@@ -441,7 +441,6 @@ with tab_korelasi:
         st.dataframe(
             jumlah_pasangan,
             use_container_width=True,
-            theme="dark" if mode_gelap else "light",
         )
         st.caption(
             "Jumlah dapat berbeda antar pasangan karena sebagian nilai "
@@ -616,8 +615,7 @@ with tab_perbandingan:
             st.dataframe(
                 pivot_compare,
                 use_container_width=True,
-                theme="dark" if mode_gelap else "light",
-            )
+                )
 
             st.download_button(
                 "Unduh hasil perbandingan (CSV)",
