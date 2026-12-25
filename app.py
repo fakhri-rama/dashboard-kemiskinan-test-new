@@ -89,14 +89,15 @@ def grafik_tema(fig):
     return fig
 
 
-def gaya_tabel(frame):
-    """Menerapkan warna tabel sesuai tema dashboard."""
+def gaya_tabel(frame, precision=2):
+    """Menerapkan warna tema dan format angka pada tabel."""
     warna_sel = warna_panel
     warna_font = warna_teks
     warna_garis = warna_border
 
     return (
         frame.style
+        .format(precision=precision, na_rep="—")
         .set_properties(
             **{
                 "background-color": warna_sel,
@@ -107,7 +108,24 @@ def gaya_tabel(frame):
         .set_table_styles(
             [
                 {
-                    "selector": "th",
+                    "selector": "table",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("color", warna_font),
+                        ("border-collapse", "collapse"),
+                    ],
+                },
+                {
+                    "selector": "thead th",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("color", warna_font),
+                        ("border-color", warna_garis),
+                        ("font-weight", "700"),
+                    ],
+                },
+                {
+                    "selector": "th.col_heading",
                     "props": [
                         ("background-color", warna_sel),
                         ("color", warna_font),
@@ -115,7 +133,31 @@ def gaya_tabel(frame):
                     ],
                 },
                 {
-                    "selector": "td",
+                    "selector": "th.row_heading",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("color", warna_font),
+                        ("border-color", warna_garis),
+                        ("font-weight", "600"),
+                    ],
+                },
+                {
+                    "selector": "th.blank",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("border-color", warna_garis),
+                    ],
+                },
+                {
+                    "selector": "tbody td",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("color", warna_font),
+                        ("border-color", warna_garis),
+                    ],
+                },
+                {
+                    "selector": "tbody th",
                     "props": [
                         ("background-color", warna_sel),
                         ("color", warna_font),
@@ -485,7 +527,7 @@ with tab_korelasi:
     jumlah_pasangan.columns = corr_labels
     with st.expander("Jumlah provinsi yang dihitung pada setiap pasangan indikator"):
         st.dataframe(
-            gaya_tabel(jumlah_pasangan),
+            gaya_tabel(jumlah_pasangan, precision=0),
             use_container_width=True,
         )
         st.caption(
@@ -719,6 +761,16 @@ with tab_data:
             "tpt_agustus": NAMA["tpt"],
             "rls_25plus": NAMA["rls"],
         }
+    )
+    # Pembulatan hanya untuk tampilan tabel, bukan untuk dataset atau CSV unduhan.
+    kolom_numerik_tampilan = [
+        NAMA["kemiskinan"],
+        NAMA["ipm"],
+        NAMA["tpt"],
+        NAMA["rls"],
+    ]
+    tabel_tampil[kolom_numerik_tampilan] = (
+        tabel_tampil[kolom_numerik_tampilan].round(2)
     )
     st.dataframe(
         gaya_tabel(tabel_tampil),
