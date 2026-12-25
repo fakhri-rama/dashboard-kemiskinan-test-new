@@ -745,3 +745,85 @@ section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
     color: __WARNA_TEKS__ !important;
     -webkit-text-fill-color: __WARNA_TEKS__ !important;
 }
+
+
+/* =========================================
+   FIX FINAL EXPANDER DAN TABEL HTML
+   Warna ditentukan dari variabel tema app.py.
+   ========================================= */
+
+/* Expander: header tidak lagi memakai hitam bawaan */
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] details summary,
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] [data-testid="stExpanderHeader"] {
+    background: __WARNA_PANEL__ !important;
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stExpander"] summary *,
+[data-testid="stExpander"] [data-testid="stExpanderHeader"] * {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+    background: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+/* Tabel HTML: semua bagian memakai warna tema, termasuk header dan indeks */
+.dashboard-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid __WARNA_BORDER__;
+    border-radius: 10px;
+    background: __WARNA_PANEL__;
+    margin: 0.35rem 0 0.75rem 0;
+}
+
+.dashboard-html-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    background: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    font-size: 0.88rem;
+}
+
+.dashboard-html-table thead th {
+    background: __WARNA_BORDER__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid __WARNA_BORDER__ !important;
+    white-space: nowrap;
+}
+
+.dashboard-html-table tbody th,
+.dashboard-html-table tbody td {
+    background: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+    padding: 9px 12px;
+    border: 1px solid __WARNA_BORDER__ !important;
+    text-align: left;
+    vertical-align: top;
+}
+
+.dashboard-html-table tbody tr:nth-child(even) td,
+.dashboard-html-table tbody tr:nth-child(even) th {
+    background: __WARNA_BG__ !important;
+}
+
+@media (max-width: 700px) {
+    .dashboard-html-table { font-size: 0.78rem; }
+    .dashboard-html-table thead th,
+    .dashboard-html-table tbody th,
+    .dashboard-html-table tbody td { padding: 7px 9px; }
+}
