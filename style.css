@@ -654,3 +654,13 @@ section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
     font-weight: 650 !important;
     opacity: 1 !important;
 }
+
+
+/* FIX V4: pulihkan kontrol sidebar pada layar mobile */
+[data-testid="stSidebarCollapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    position: fixed !important;
+  
