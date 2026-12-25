@@ -663,4 +663,31 @@ section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
     opacity: 1 !important;
     pointer-events: auto !important;
     position: fixed !important;
-  
+
+
+/* MULTISELECT: TEMA TERANG DAN GELAP */
+[data-testid="stMultiSelect"] [data-baseweb="select"],
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stMultiSelect"] input {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="select"] span {
+    color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stMultiSelect"] svg {
+    fill: __WARNA_TEKS__ !important;
+    stroke: __WARNA_TEKS__ !important;
+}
+
+/* Area pilihan dan placeholder */
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div > div {
+    background-color: __WARNA_PANEL__ !important;
+}
+
