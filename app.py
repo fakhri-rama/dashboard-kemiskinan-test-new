@@ -565,4 +565,165 @@ with tab_perbandingan:
                 labels={
                     "tahun_label": "Tahun",
                     compare_metric: NAMA[compare_metric],
-                }
+                    "provinsi": "Provinsi",
+                },
+                title=f"Perbandingan {NAMA[compare_metric]} antarprovinsi",
+                hover_data={"tahun": False, "tahun_label": False},
+            )
+            st.plotly_chart(
+                grafik_tema(fig_compare_bar),
+                use_container_width=True,
+            )
+
+            st.markdown("**Perubahan indikator dari tahun ke tahun**")
+            fig_compare_line = px.line(
+                compare_data.sort_values("tahun"),
+                x="tahun",
+                y=compare_metric,
+                color="provinsi",
+                markers=True,
+                labels={
+                    "tahun": "Tahun",
+                    compare_metric: NAMA[compare_metric],
+                    "provinsi": "Provinsi",
+                },
+                title=f"Tren {NAMA[compare_metric]} pada provinsi terpilih",
+            )
+            fig_compare_line.update_xaxes(
+                dtick=1,
+                tickmode="array",
+                tickvals=sorted(compare_years),
+            )
+            st.plotly_chart(
+                grafik_tema(fig_compare_line),
+                use_container_width=True,
+            )
+
+            st.markdown("**Tabel angka untuk perbandingan langsung**")
+            pivot_compare = compare_data.pivot(
+                index="provinsi",
+                columns="tahun",
+                values=compare_metric,
+            ).reindex(
+                index=compare_provinces,
+                columns=sorted(compare_years),
+            )
+            pivot_compare.columns = [str(col) for col in pivot_compare.columns]
+            st.dataframe(
+                pivot_compare,
+                use_container_width=True,
+            )
+
+            st.download_button(
+                "Unduh hasil perbandingan (CSV)",
+                data=compare_data[
+                    ["tahun", "provinsi", compare_metric]
+                ].to_csv(index=False).encode("utf-8-sig"),
+                file_name=f"perbandingan_{compare_metric}.csv",
+                mime="text/csv",
+            )
+
+            jumlah_kosong = (
+                len(compare_years) * len(compare_provinces) - len(compare_data)
+            )
+            if jumlah_kosong > 0:
+                st.caption(
+                    f"Ada {jumlah_kosong} kombinasi provinsi-tahun tanpa nilai "
+                    "yang tersedia. Nilai kosong tidak dianggap nol dan tidak "
+                    "diisi dengan estimasi."
+                )
+
+    st.info(
+        "Catatan perbandingan: data beberapa provinsi di Papua pada tahun "
+        "sebelum pemekaran tidak selalu sebanding dengan batas wilayah "
+        "provinsi pada 2024. Periksa kolom catatan dan status wilayah pada tab Data."
+    )
+
+# =========================================================
+# TAB DATA
+# =========================================================
+with tab_data:
+    st.subheader(f"Data Provinsi · {year}")
+    pencarian = st.text_input("Cari provinsi", key="cari_provinsi")
+    tabel = data_all[data_all["tahun"] == year].copy()
+
+    if pencarian:
+        tabel = tabel[
+            tabel["provinsi"].str.contains(
+                pencarian,
+                case=False,
+                na=False,
+            )
+        ]
+
+    kolom_tampil = [
+        "provinsi",
+        "kemiskinan_maret",
+        "ipm",
+        "tpt_agustus",
+        "rls_25plus",
+        "status_wilayah",
+        "catatan",
+    ]
+    tabel_tampil = tabel[kolom_tampil].rename(
+        columns={
+            "kemiskinan_maret": NAMA["kemiskinan"],
+            "ipm": NAMA["ipm"],
+            "tpt_agustus": NAMA["tpt"],
+            "rls_25plus": NAMA["rls"],
+        }
+    )
+    st.dataframe(
+        tabel_tampil,
+        hide_index=True,
+        use_container_width=True,
+    )
+
+    st.download_button(
+        "Unduh data tahun terpilih (CSV)",
+        data=tabel.to_csv(index=False).encode("utf-8-sig"),
+        file_name=f"data_kemiskinan_{year}.csv",
+        mime="text/csv",
+    )
+    st.download_button(
+        "Unduh seluruh seri multi-tahun (CSV)",
+        data=data_all.to_csv(index=False).encode("utf-8-sig"),
+        file_name="data_dashboard_2022_2024.csv",
+        mime="text/csv",
+    )
+    st.caption(
+        "Nilai kosong berarti data belum tersedia atau belum dapat dibandingkan "
+        "pada batas provinsi saat itu; bukan nol."
+    )
+
+# =========================================================
+# TAB TENTANG DATA
+# =========================================================
+with tab_tentang:
+    st.subheader("Tentang Data dan Metodologi")
+    st.markdown(
+        """
+        **Sumber:** Badan Pusat Statistik (BPS), publikasi statistik provinsi
+        dan publikasi Indeks Pembangunan Manusia.
+
+        **Periode indikator:**
+        - **Kemiskinan:** Maret, berdasarkan Susenas.
+        - **TPT:** Agustus, berdasarkan Sakernas.
+        - **IPM:** tahunan.
+        - **RLS:** rata-rata lama sekolah penduduk berusia 25 tahun ke atas.
+
+        **Catatan metodologis:**
+        - Dataset disusun dalam format provinsi dan tahun. Data yang belum
+          tersedia dibiarkan kosong/NA, bukan nol dan bukan hasil estimasi.
+        - Sebagian data tahun 2022 masih mengikuti cakupan wilayah sebelum
+          pemekaran provinsi di Tanah Papua. Hal tersebut perlu diperhatikan
+          ketika membandingkan antarwaktu.
+        - Rata-rata yang ditampilkan pada dashboard adalah rata-rata sederhana
+          dari provinsi yang memiliki data, bukan angka nasional resmi BPS.
+        - Korelasi menunjukkan hubungan statistik, bukan hubungan sebab-akibat.
+        - CSV yang diunggah hanya berlaku pada sesi aplikasi saat ini. Dataset
+          bawaan tidak diubah oleh proses unggah.
+
+        Rincian sumber publikasi dan tabel tersedia pada file `SUMBER_DATA.md`.
+        """
+    )
