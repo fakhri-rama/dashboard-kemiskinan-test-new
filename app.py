@@ -89,6 +89,22 @@ def grafik_tema(fig):
     return fig
 
 
+def tampilkan_tabel(df, *, tampilkan_index=True):
+    """Render tabel HTML agar warna sel konsisten pada mode terang/gelap."""
+    tabel_html = df.to_html(
+        index=tampilkan_index,
+        border=0,
+        na_rep="—",
+        float_format=lambda nilai: f"{nilai:.2f}",
+        classes="dashboard-html-table",
+        escape=True,
+    )
+    st.markdown(
+        f'<div class="dashboard-table-wrap">{tabel_html}</div>',
+        unsafe_allow_html=True,
+    )
+
+
 # =========================================================
 # DATA MULTI-TAHUN DAN INPUT CSV (FITUR NO. 1 DIPERTAHANKAN)
 # =========================================================
@@ -438,11 +454,7 @@ with tab_korelasi:
     jumlah_pasangan.index = corr_labels
     jumlah_pasangan.columns = corr_labels
     with st.expander("Jumlah provinsi yang dihitung pada setiap pasangan indikator"):
-        st.dataframe(
-            jumlah_pasangan,
-            use_container_width=True,
-            theme="dark" if mode_gelap else "light",
-        )
+        tampilkan_tabel(jumlah_pasangan, tampilkan_index=True)
         st.caption(
             "Jumlah dapat berbeda antar pasangan karena sebagian nilai "
             "tahun/wilayah belum tersedia."
@@ -613,11 +625,7 @@ with tab_perbandingan:
                 columns=sorted(compare_years),
             )
             pivot_compare.columns = [str(col) for col in pivot_compare.columns]
-            st.dataframe(
-                pivot_compare,
-                use_container_width=True,
-                theme="dark" if mode_gelap else "light",
-            )
+            tampilkan_tabel(pivot_compare, tampilkan_index=True)
 
             st.download_button(
                 "Unduh hasil perbandingan (CSV)",
@@ -678,12 +686,7 @@ with tab_data:
             "rls_25plus": NAMA["rls"],
         }
     )
-    st.dataframe(
-        tabel_tampil,
-        hide_index=True,
-        use_container_width=True,
-        theme="dark" if mode_gelap else "light",
-    )
+    tampilkan_tabel(tabel_tampil, tampilkan_index=False)
 
     st.download_button(
         "Unduh data tahun terpilih (CSV)",
