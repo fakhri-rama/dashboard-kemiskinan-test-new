@@ -664,3 +664,179 @@ section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
     pointer-events: auto !important;
     position: fixed !important;
 }
+
+/* MULTISELECT: TEMA TERANG DAN GELAP */
+[data-testid="stMultiSelect"] [data-baseweb="select"],
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stMultiSelect"] input {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="select"] span {
+    color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stMultiSelect"] svg {
+    fill: __WARNA_TEKS__ !important;
+    stroke: __WARNA_TEKS__ !important;
+}
+
+/* Area pilihan dan placeholder */
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div > div {
+    background-color: __WARNA_PANEL__ !important;
+}
+
+
+
+/* =========================================================
+   PERBAIKAN INPUT MULTISELECT DAN MENU PILIHAN
+   Warna mengikuti token tema yang diisi oleh app.py.
+   ========================================================= */
+[data-testid="stMultiSelect"] [data-baseweb="select"],
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div > div {
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="select"] *,
+[data-testid="stMultiSelect"] input,
+[data-testid="stMultiSelect"] input::placeholder {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="tag"] {
+    background-color: __WARNA_BORDER__ !important;
+    border: 1px solid __WARNA_BORDER__ !important;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="tag"] *,
+[data-testid="stMultiSelect"] [data-baseweb="tag"] svg {
+    color: __WARNA_TEKS__ !important;
+    fill: __WARNA_TEKS__ !important;
+    stroke: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="select"] svg {
+    fill: __WARNA_TEKS__ !important;
+    stroke: __WARNA_TEKS__ !important;
+}
+
+/* Popover dirender di luar kontainer widget, jadi atur secara global. */
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="popover"] [role="option"],
+[data-baseweb="menu"],
+[data-baseweb="menu"] li {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] [role="option"][aria-selected="true"] {
+    background-color: __WARNA_BORDER__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+
+/* Tabel data mengikuti tema dashboard */
+[data-testid="stDataFrame"] {
+    background-color: __WARNA_PANEL__ !important;
+    border: 1px solid __WARNA_BORDER__ !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+}
+
+
+/* =====================================================
+   POLISH TEMA: EXPANDER, TABEL, DAN TOMBOL UNDUH
+   Semua warna mengikuti variabel tema dari app.py.
+   ===================================================== */
+
+/* Header expander: jangan memakai hitam bawaan pada mode terang. */
+[data-testid="stExpander"] details {
+    background-color: __WARNA_PANEL__ !important;
+    border: 1px solid __WARNA_BORDER__ !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+}
+
+[data-testid="stExpander"] details > summary {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    border-radius: 9px !important;
+}
+
+[data-testid="stExpander"] details > summary:hover {
+    background-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stExpander"] details > summary *,
+[data-testid="stExpander"] details > summary svg {
+    color: __WARNA_TEKS__ !important;
+    fill: __WARNA_TEKS__ !important;
+    stroke: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stExpander"] details > div {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+}
+
+/* Tombol unduh dan tombol aplikasi. */
+[data-testid="stDownloadButton"] button,
+[data-testid="stButton"] button {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    border: 1px solid __WARNA_BORDER__ !important;
+    border-radius: 9px !important;
+}
+
+[data-testid="stDownloadButton"] button *,
+[data-testid="stButton"] button * {
+    color: __WARNA_TEKS__ !important;
+    fill: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stDownloadButton"] button:hover,
+[data-testid="stButton"] button:hover {
+    background-color: __WARNA_BORDER__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+/* Lapisan HTML tabel dari Pandas Styler. */
+[data-testid="stDataFrame"] table {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+[data-testid="stDataFrame"] thead th,
+[data-testid="stDataFrame"] th.col_heading,
+[data-testid="stDataFrame"] th.row_heading,
+[data-testid="stDataFrame"] th.blank,
+[data-testid="stDataFrame"] tbody th,
+[data-testid="stDataFrame"] tbody td {
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    border-color: __WARNA_BORDER__ !important;
+}
+
+/* Pastikan isi tabel tidak mewarisi warna gelap dari komponen induk. */
+[data-testid="stDataFrame"] [role="grid"],
+[data-testid="stDataFrame"] [role="row"],
+[data-testid="stDataFrame"] [role="gridcell"],
+[data-testid="stDataFrame"] [role="columnheader"],
+[data-testid="stDataFrame"] [role="rowheader"] {
+    color: __WARNA_TEKS__ !important;
+}
