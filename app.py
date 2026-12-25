@@ -382,9 +382,32 @@ with tab_ringkasan:
                 st.warning(f"Data kemiskinan Maret tahun {year} belum tersedia untuk membuat peta.")
             else:
                 st.pydeck_chart(deck, use_container_width=True, height=550)
+
+                # Legenda memakai rentang nilai aktual pada tahun terpilih.
+                nilai_peta = pd.to_numeric(data_peta["kemiskinan_maret"], errors="coerce").dropna()
+                if not nilai_peta.empty:
+                    nilai_min = float(nilai_peta.min())
+                    nilai_max = float(nilai_peta.max())
+                    st.markdown(
+                        f"""
+                        <div style="margin-top:8px; margin-bottom:8px;">
+                          <div style="font-weight:600; margin-bottom:8px;">Legenda Kemiskinan (%)</div>
+                          <div style="height:14px; border-radius:7px; background:linear-gradient(90deg, #DCF0FF 0%, #8CAFEF 50%, #465AE1 100%);"></div>
+                          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-top:5px; color:{warna_sub};">
+                            <span>Rendah: {nilai_min:.2f}%</span>
+                            <span>Tinggi: {nilai_max:.2f}%</span>
+                          </div>
+                          <div style="display:flex; align-items:center; gap:7px; font-size:0.78rem; color:{warna_sub}; margin-top:8px;">
+                            <span style="display:inline-block; width:13px; height:13px; border-radius:3px; background:rgba(165,174,184,0.8); border:1px solid #9ca3af;"></span>
+                            <span>Abu-abu: data tidak tersedia atau nama provinsi belum cocok.</span>
+                          </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
                 st.caption(
                     f"Peta menampilkan persentase penduduk miskin berdasarkan Susenas Maret {year}. "
-                    "Wilayah abu-abu menandakan nilai data tidak tersedia atau nama provinsi belum cocok."
+                    "Sentuh wilayah untuk melihat nama provinsi dan persentasenya."
                 )
         except Exception as exc:
             st.error(f"Peta gagal ditampilkan: {exc}")
