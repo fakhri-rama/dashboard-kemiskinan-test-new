@@ -565,4 +565,4 @@ with tab_perbandingan:
                 labels={
                     "tahun_label": "Tahun",
                     compare_metric: NAMA[compare_metric],
-                
+                }
