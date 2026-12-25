@@ -89,6 +89,56 @@ def grafik_tema(fig):
     return fig
 
 
+def gaya_tabel(frame):
+    """Menerapkan warna tabel sesuai tema dashboard."""
+    warna_sel = warna_panel
+    warna_font = warna_teks
+    warna_garis = warna_border
+
+    return (
+        frame.style
+        .set_properties(
+            **{
+                "background-color": warna_sel,
+                "color": warna_font,
+                "border-color": warna_garis,
+            }
+        )
+        .set_table_styles(
+            [
+                {
+                    "selector": "th",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("color", warna_font),
+                        ("border-color", warna_garis),
+                    ],
+                },
+                {
+                    "selector": "td",
+                    "props": [
+                        ("background-color", warna_sel),
+                        ("color", warna_font),
+                        ("border-color", warna_garis),
+                    ],
+                },
+            ],
+            overwrite=False,
+        )
+    )
+
+
+def pilih_indikator(label, key=None, index=0):
+    """Komponen pilihan indikator yang seragam di seluruh dashboard."""
+    return st.selectbox(
+        label,
+        options=list(NAMA.keys()),
+        index=index,
+        format_func=lambda item: NAMA[item],
+        key=key,
+    )
+
+
 # =========================================================
 # DATA MULTI-TAHUN DAN INPUT CSV (FITUR NO. 1 DIPERTAHANKAN)
 # =========================================================
@@ -234,11 +284,7 @@ tab_ringkasan, tab_korelasi, tab_perbandingan, tab_data, tab_tentang = st.tabs(
 # =========================================================
 with tab_ringkasan:
     st.subheader("Sebaran antarprovinsi")
-    metric = st.selectbox(
-        "Pilih indikator",
-        list(NAMA),
-        format_func=lambda key: NAMA[key],
-    )
+    metric = pilih_indikator("Pilih indikator")
 
     chart_data = data_analisis_year[["provinsi", metric]].dropna().copy()
     if selected_province != "Semua provinsi" and not chart_data.empty:
@@ -439,7 +485,7 @@ with tab_korelasi:
     jumlah_pasangan.columns = corr_labels
     with st.expander("Jumlah provinsi yang dihitung pada setiap pasangan indikator"):
         st.dataframe(
-            jumlah_pasangan,
+            gaya_tabel(jumlah_pasangan),
             use_container_width=True,
         )
         st.caption(
@@ -452,13 +498,13 @@ with tab_korelasi:
     left, right = st.columns(2)
     x = left.selectbox(
         "Indikator sumbu X",
-        indicator_keys,
+        options=indicator_keys,
         index=1,
         format_func=lambda key: NAMA[key],
     )
     y = right.selectbox(
         "Indikator sumbu Y",
-        indicator_keys,
+        options=indicator_keys,
         index=0,
         format_func=lambda key: NAMA[key],
     )
@@ -520,10 +566,8 @@ with tab_perbandingan:
 
     col_metric, col_years = st.columns([1, 1])
     with col_metric:
-        compare_metric = st.selectbox(
+        compare_metric = pilih_indikator(
             "Indikator yang dibandingkan",
-            list(NAMA),
-            format_func=lambda key: NAMA[key],
             key="compare_metric",
         )
     with col_years:
@@ -613,9 +657,9 @@ with tab_perbandingan:
             )
             pivot_compare.columns = [str(col) for col in pivot_compare.columns]
             st.dataframe(
-                pivot_compare,
+                gaya_tabel(pivot_compare),
                 use_container_width=True,
-                )
+            )
 
             st.download_button(
                 "Unduh hasil perbandingan (CSV)",
@@ -677,10 +721,9 @@ with tab_data:
         }
     )
     st.dataframe(
-        tabel_tampil,
+        gaya_tabel(tabel_tampil),
         hide_index=True,
         use_container_width=True,
-        theme="dark" if mode_gelap else "light",
     )
 
     st.download_button(
