@@ -544,3 +544,55 @@ div[data-testid="stAlert"] { border-radius: 10px; }
     color: __WARNA_TEKS__ !important;
     -webkit-text-fill-color: __WARNA_TEKS__ !important;
 }
+
+
+/* FIX LANJUTAN: selectbox sidebar + konten utama */
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"],
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div > div {
+    background: __WARNA_PANEL__ !important;
+    background-color: __WARNA_PANEL__ !important;
+    border-color: __WARNA_BORDER__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+    box-shadow: none !important;
+}
+
+/* Teks pilihan, placeholder, dan ikon panah */
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] *,
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] span,
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] input,
+[data-testid="stApp"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+    color: __WARNA_TEKS__ !important;
+    fill: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+/* Hilangkan warna gelap bawaan pada wrapper kontrol */
+[data-testid="stApp"] [data-testid="stSelectbox"] [role="combobox"],
+[data-testid="stApp"] [data-testid="stSelectbox"] [aria-haspopup="listbox"] {
+    background: __WARNA_PANEL__ !important;
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+/* Menu dropdown ketika dibuka */
+[data-testid="stApp"] [data-baseweb="popover"],
+[data-testid="stApp"] [data-baseweb="popover"] > div,
+[data-testid="stApp"] [data-baseweb="menu"],
+[data-testid="stApp"] [data-baseweb="menu"] ul,
+[data-testid="stApp"] [role="listbox"],
+[data-testid="stApp"] [role="option"] {
+    background: __WARNA_PANEL__ !important;
+    background-color: __WARNA_PANEL__ !important;
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+}
+
+[data-testid="stApp"] [role="option"]:hover,
+[data-testid="stApp"] [role="option"][aria-selected="true"] {
+    background: __WARNA_BORDER__ !important;
+    background-color: __WARNA_BORDER__ !important;
+}
