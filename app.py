@@ -13,10 +13,13 @@ st.set_page_config(
     page_title='Dashboard Kemiskinan Indonesia 2022-2024',
     page_icon='📊',
     layout='wide',
+    initial_sidebar_state='expanded',
 )
 
 # Theme
-mode_gelap = st.toggle('Mode Gelap', value=False, key='toggle_mode_gelap')
+# Toggle ditempatkan dalam panel yang terlihat jelas di bagian atas.
+with st.container():
+    mode_gelap = st.toggle('Mode Gelap', value=False, key='toggle_mode_gelap')
 if mode_gelap:
     warna_bg = '#14202B'
     warna_panel = '#1E2D3A'
