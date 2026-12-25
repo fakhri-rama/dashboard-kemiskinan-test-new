@@ -663,5 +663,4 @@ section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
     opacity: 1 !important;
     pointer-events: auto !important;
     position: fixed !important;
-
-
+}
