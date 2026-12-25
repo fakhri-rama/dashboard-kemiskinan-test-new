@@ -596,3 +596,61 @@ div[data-testid="stAlert"] { border-radius: 10px; }
     background: __WARNA_BORDER__ !important;
     background-color: __WARNA_BORDER__ !important;
 }
+
+
+/* =========================================
+   UX POLISH: MODE GELAP & INFO UNGGAH DATA
+   ========================================= */
+
+/* Toggle tema dibuat seperti kontrol yang jelas */
+[data-testid="stToggle"] {
+    background: __WARNA_PANEL__ !important;
+    border: 1px solid __WARNA_BORDER__ !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    margin: 4px 0 14px 0 !important;
+    min-height: 46px !important;
+}
+
+[data-testid="stToggle"] label,
+[data-testid="stToggle"] label p,
+[data-testid="stToggle"] [data-testid="stMarkdownContainer"],
+[data-testid="stToggle"] [data-testid="stMarkdownContainer"] p {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+/* Teks label upload CSV lebih tegas */
+[data-testid="stFileUploader"] label,
+[data-testid="stFileUploader"] label p,
+[data-testid="stFileUploader"] [data-testid="stWidgetLabel"],
+[data-testid="stFileUploader"] [data-testid="stWidgetLabel"] p {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+/* Bantuan/ketentuan upload lebih mudah dibaca */
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] [data-testid="stCaption"],
+[data-testid="stFileUploader"] [data-testid="stMarkdownContainer"] p {
+    color: __WARNA_SUB__ !important;
+    -webkit-text-fill-color: __WARNA_SUB__ !important;
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+    opacity: 1 !important;
+}
+
+/* Label sidebar secara umum */
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    color: __WARNA_TEKS__ !important;
+    -webkit-text-fill-color: __WARNA_TEKS__ !important;
+    font-weight: 650 !important;
+    opacity: 1 !important;
+}
