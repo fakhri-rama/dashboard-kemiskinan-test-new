@@ -38,6 +38,10 @@ def peta_kemiskinan(df_tahun: pd.DataFrame, geojson_path: str | Path):
         name = str(properties.get('PROVINSI', '')).strip().upper()
         name = alias.get(name, name)
         value = values.get(name)
+        # Tambahkan nilai ke properti agar tooltip menampilkan angka kemiskinan.
+        feature['properties']['KEMISKINAN_MARET'] = (
+            None if pd.isna(value) else round(float(value), 2)
+        )
         feature_collection = {'type': 'FeatureCollection', 'features': [feature]}
         layers.append(pdk.Layer(
             'GeoJsonLayer', data=feature_collection, pickable=True,
@@ -50,5 +54,8 @@ def peta_kemiskinan(df_tahun: pd.DataFrame, geojson_path: str | Path):
         layers=layers,
         initial_view_state=view,
         map_style=None,
-        tooltip={'html': '<b>{PROVINSI}</b>', 'style': {'backgroundColor': '#1f2937', 'color': 'white'}},
+        tooltip={
+            'html': '<b>{PROVINSI}</b><br/>Kemiskinan: {KEMISKINAN_MARET}% ',
+            'style': {'backgroundColor': '#1f2937', 'color': 'white'},
+        },
     )
