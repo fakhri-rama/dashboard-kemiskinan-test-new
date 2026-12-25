@@ -1,101 +1,67 @@
 from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 from utils import (
-    DATA_PATH, NAMA, WARNA, fmt, hitung_korelasi,
-    interpretasi, load_default_data, load_uploaded_data, ringkasan,
+    DATA_PATH,
+    KOLOM_DATA,
+    NAMA,
+    WARNA,
+    fmt,
+    hitung_korelasi,
+    interpretasi,
+    ke_data_analisis,
+    load_default_data,
+    load_uploaded_data,
+    ringkasan,
 )
 
+# =========================================================
+# KONFIGURASI DAN TEMA
+# =========================================================
 st.set_page_config(
-    page_title='Dashboard Kemiskinan Indonesia 2022-2024',
-    page_icon='📊',
-    layout='wide',
-    initial_sidebar_state='expanded',
+    page_title="Dashboard Kemiskinan Indonesia 2022–2024",
+    page_icon="📊",
+    layout="wide",
 )
 
-# Theme
-# Toggle ditempatkan dalam panel yang terlihat jelas di bagian atas.
-with st.container():
-    mode_gelap = st.toggle('Mode Gelap', value=False, key='toggle_mode_gelap')
+mode_gelap = st.toggle(
+    "Mode Gelap",
+    value=False,
+    key="toggle_mode_gelap",
+)
+
 if mode_gelap:
-    warna_bg = '#14202B'
-    warna_panel = '#1E2D3A'
-    warna_teks = '#F3F6F8'
-    warna_sub = '#B8C4CE'
-    warna_border = '#3A4B59'
-    warna_grafik = '#1F2937'
-    template_grafik = 'plotly_dark'
+    warna_bg = "#14202B"
+    warna_panel = "#1E2D3A"
+    warna_teks = "#F3F6F8"
+    warna_sub = "#B8C4CE"
+    warna_border = "#3A4B59"
+    warna_grafik = "#1F2937"
+    template_grafik = "plotly_dark"
 else:
-    warna_bg = '#F3F5F7'
-    warna_panel = '#FFFFFF'
-    warna_teks = '#243746'
-    warna_sub = '#687783'
-    warna_border = '#D8E0E6'
-    warna_grafik = '#FFFFFF'
-    template_grafik = 'plotly_white'
+    warna_bg = "#F3F5F7"
+    warna_panel = "#FFFFFF"
+    warna_teks = "#243746"
+    warna_sub = "#687783"
+    warna_border = "#D8E0E6"
+    warna_grafik = "#FFFFFF"
+    template_grafik = "plotly_white"
 
-css_path = Path(__file__).parent / 'style.css'
+css_path = Path(__file__).parent / "style.css"
 if css_path.exists():
-    css = css_path.read_text(encoding='utf-8')
-    for key, value in {
-        '__WARNA_BG__': warna_bg,
-        '__WARNA_PANEL__': warna_panel,
-        '__WARNA_TEKS__': warna_teks,
-        '__WARNA_SUB__': warna_sub,
-        '__WARNA_BORDER__': warna_border,
+    css = css_path.read_text(encoding="utf-8")
+    for token, value in {
+        "__WARNA_BG__": warna_bg,
+        "__WARNA_PANEL__": warna_panel,
+        "__WARNA_TEKS__": warna_teks,
+        "__WARNA_SUB__": warna_sub,
+        "__WARNA_BORDER__": warna_border,
     }.items():
-        css = css.replace(key, value)
-    st.markdown(f'<style>{css}</style>', unsafe_allow_html=True)
-
-# Data source: default BPS CSV or uploaded session override.
-try:
-    data_default = load_default_data()
-except Exception as exc:
-    st.error(f'Gagal membaca dataset bawaan: {exc}')
-    st.stop()
-
-st.sidebar.header('Filter Data')
-st.sidebar.caption('Seri data 2022–2024')
-uploaded_file = st.sidebar.file_uploader('Ganti dataset (CSV)', type=['csv'], help='CSV harus memiliki kolom tahun, provinsi, kemiskinan_maret, ipm, tpt_agustus, rls_25plus.')
-
-source_label = 'Dataset BPS bawaan'
-data_all = data_default
-if uploaded_file is not None:
-    try:
-        data_all = load_uploaded_data(uploaded_file)
-        source_label = 'CSV unggahan (hanya sesi ini)'
-        st.sidebar.success('CSV berhasil dibaca untuk sesi ini.')
-    except Exception as exc:
-        st.sidebar.error(f'CSV tidak valid: {exc}')
-        st.sidebar.caption('Aplikasi kembali memakai dataset BPS bawaan.')
-
-# Sidebar selectors
-available_years = sorted(data_all['tahun'].dropna().astype(int).unique().tolist())
-year = st.sidebar.selectbox('Tahun', available_years, index=available_years.index(2024) if 2024 in available_years else len(available_years)-1)
-provinsi_list = sorted(data_all.loc[data_all['tahun'] == year, 'provinsi'].dropna().unique().tolist())
-selected_province = st.sidebar.selectbox('Provinsi', ['Semua provinsi'] + provinsi_list)
-
-# Header
-st.markdown(
-    f'''<div class="header-dashboard">
-    <div class="header-label">STATISTIK SOSIAL · INDONESIA 2022–2024</div>
-    <h1>Dashboard Kemiskinan Indonesia</h1>
-    <p>Eksplorasi kemiskinan, pembangunan manusia, pendidikan, dan ketenagakerjaan di 38 provinsi.</p>
-    <p>Sumber data: Badan Pusat Statistik (BPS) · Tahun terpilih: {year}</p>
-    </div>''',
-    unsafe_allow_html=True,
-)
-st.caption(f'Sumber aktif: {source_label}')
-
-# Selected year slice
-df_year = data_all[data_all['tahun'] == year].copy()
-if selected_province != 'Semua provinsi':
-    df_focus = df_year[df_year['provinsi'] == selected_province].copy()
-else:
-    df_focus = df_year.copy()
+        css = css.replace(token, value)
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 
 def grafik_tema(fig):
@@ -106,202 +72,497 @@ def grafik_tema(fig):
         font=dict(color=warna_teks),
         title_font=dict(color=warna_teks),
         legend_font=dict(color=warna_teks),
-        margin=dict(l=20, r=20, t=60, b=30),
+        margin=dict(l=24, r=24, t=64, b=36),
     )
-    fig.update_xaxes(gridcolor=warna_border, zerolinecolor=warna_border, tickfont=dict(color=warna_teks), title_font=dict(color=warna_teks))
-    fig.update_yaxes(gridcolor=warna_border, zerolinecolor=warna_border, tickfont=dict(color=warna_teks), title_font=dict(color=warna_teks))
+    fig.update_xaxes(
+        gridcolor=warna_border,
+        zerolinecolor=warna_border,
+        tickfont=dict(color=warna_teks),
+        title_font=dict(color=warna_teks),
+    )
+    fig.update_yaxes(
+        gridcolor=warna_border,
+        zerolinecolor=warna_border,
+        tickfont=dict(color=warna_teks),
+        title_font=dict(color=warna_teks),
+    )
     return fig
 
 
-def one_value(frame, column):
-    if frame.empty:
-        return None
-    return frame.iloc[0][column]
+# =========================================================
+# DATA MULTI-TAHUN DAN INPUT CSV (FITUR NO. 1 DIPERTAHANKAN)
+# =========================================================
+try:
+    data_default = load_default_data()
+except Exception as exc:
+    st.error(f"Gagal membaca dataset bawaan: {exc}")
+    st.caption(f"Lokasi yang dicari: {DATA_PATH}")
+    st.stop()
 
+st.sidebar.header("Filter Data")
+st.sidebar.caption("Seri data 2022–2024")
+uploaded_file = st.sidebar.file_uploader(
+    "Masukkan atau ganti dataset (CSV)",
+    type=["csv"],
+    help=(
+        "CSV harus memiliki kolom tahun, provinsi, kemiskinan_maret, "
+        "ipm, tpt_agustus, dan rls_25plus. Data unggahan hanya berlaku "
+        "pada sesi aplikasi saat ini."
+    ),
+)
 
-def selected_metric_data(frame, column):
-    data = frame[['provinsi', column]].dropna().copy()
-    if selected_province != 'Semua provinsi':
-        data['warna'] = data['provinsi'].apply(lambda x: 'Terpilih' if x == selected_province else 'Lainnya')
-    else:
-        data['warna'] = 'Provinsi'
-    return data
+source_label = "Dataset BPS bawaan"
+data_all = data_default
+if uploaded_file is not None:
+    try:
+        data_all = load_uploaded_data(uploaded_file)
+        source_label = "CSV unggahan (hanya sesi ini)"
+        st.sidebar.success("CSV berhasil dibaca dan lolos validasi.")
+    except Exception as exc:
+        st.sidebar.error(f"CSV tidak dapat digunakan: {exc}")
+        st.sidebar.caption("Aplikasi kembali memakai dataset bawaan.")
 
-# KPI
-st.subheader('Ringkasan Indikator')
-kpi_cols = st.columns(4)
-for col_ui, code in zip(kpi_cols, NAMA):
-    summary = ringkasan(df_year, code)
-    if selected_province == 'Semua provinsi':
-        value = summary['rata']
-        note = f"Rata-rata provinsi tersedia (n={summary['n']})"
-    else:
-        value = one_value(df_focus, code)
-        note = selected_province
-    with col_ui:
-        col_ui.metric(NAMA[code], fmt(value))
-        col_ui.caption(note)
+available_years = sorted(data_all["tahun"].dropna().astype(int).unique().tolist())
+if not available_years:
+    st.error("Dataset tidak memiliki tahun yang valid.")
+    st.stop()
 
-# Tabs
-tab1, tab2, tab3, tab4 = st.tabs(['Ringkasan', 'Korelasi', 'Data', 'Tentang Data'])
+default_year_index = available_years.index(2024) if 2024 in available_years else len(available_years) - 1
+year = st.sidebar.selectbox("Tahun tampilan", available_years, index=default_year_index)
 
-with tab1:
-    st.subheader('Sebaran antarprovinsi')
-    metric = st.selectbox('Pilih indikator', list(NAMA), format_func=lambda k: NAMA[k])
-    chart_data = selected_metric_data(df_year, metric)
-    if chart_data.empty:
-        st.info('Belum ada data yang tersedia untuk indikator ini pada tahun terpilih.')
-    else:
-        order = chart_data.sort_values(metric, ascending=True)
-        fig = px.bar(
-            order, x=metric, y='provinsi', orientation='h',
-            color='warna',
-            color_discrete_map={'Terpilih': WARNA['sorot'], 'Lainnya': WARNA['utama'], 'Provinsi': WARNA['utama']},
-            labels={metric: NAMA[metric], 'provinsi': '', 'warna': ''},
-            title=f'{NAMA[metric]} menurut Provinsi, {year}',
-            height=max(550, 22 * len(order)),
-            hover_data={'warna': False},
+provinsi_list = sorted(
+    data_all.loc[data_all["tahun"] == year, "provinsi"].dropna().unique().tolist()
+)
+selected_province = st.sidebar.selectbox(
+    "Provinsi untuk sorotan",
+    ["Semua provinsi"] + provinsi_list,
+)
+
+# Analisis menggunakan alias kolom konsisten: kemiskinan, ipm, tpt, rls.
+data_analisis_all = ke_data_analisis(data_all)
+data_analisis_year = data_analisis_all[
+    data_analisis_all["tahun"] == year
+].copy()
+
+if selected_province != "Semua provinsi":
+    data_analisis_focus = data_analisis_year[
+        data_analisis_year["provinsi"] == selected_province
+    ].copy()
+else:
+    data_analisis_focus = data_analisis_year.copy()
+
+# =========================================================
+# HEADER DAN PENGENALAN INDIKATOR
+# =========================================================
+st.markdown(
+    f"""
+    <div class="header-dashboard">
+        <div class="header-label">STATISTIK SOSIAL · INDONESIA 2022–2024</div>
+        <h1>Dashboard Kemiskinan Indonesia</h1>
+        <p>Eksplorasi kemiskinan, pembangunan manusia, pendidikan,
+        dan ketenagakerjaan di 38 provinsi.</p>
+        <p>Sumber data: Badan Pusat Statistik (BPS) · Tahun terpilih: {year}</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.caption(f"Sumber aktif: {source_label}")
+
+st.subheader("Mengenal Indikator")
+with st.expander("Penjelasan indikator yang digunakan", expanded=True):
+    kiri, kanan = st.columns(2)
+    with kiri:
+        st.markdown(
+            """
+            **Penduduk Miskin**  
+            Persentase penduduk yang memiliki rata-rata pengeluaran
+            per kapita per bulan di bawah garis kemiskinan. Data yang
+            ditampilkan menggunakan periode Maret.
+
+            **Indeks Pembangunan Manusia (IPM)**  
+            Indikator untuk melihat capaian pembangunan manusia melalui
+            tiga dimensi: umur panjang dan hidup sehat, pengetahuan,
+            serta standar hidup layak. Nilainya disajikan pada skala indeks.
+            """
         )
-        fig.update_layout(showlegend=False)
-        st.plotly_chart(grafik_tema(fig), use_container_width=True)
+    with kanan:
+        st.markdown(
+            """
+            **Tingkat Pengangguran Terbuka (TPT)**  
+            Persentase penganggur terhadap jumlah angkatan kerja.
+            Misalnya TPT 5% berarti sekitar 5 dari setiap 100 orang
+            angkatan kerja berstatus penganggur. Data menggunakan periode Agustus.
+
+            **Rata-rata Lama Sekolah (RLS)**  
+            Rata-rata jumlah tahun pendidikan formal yang telah ditempuh
+            penduduk berusia 25 tahun ke atas. RLS merupakan salah satu
+            indikator pada dimensi pengetahuan dalam IPM.
+            """
+        )
+    st.caption(
+        "RLS adalah salah satu komponen dimensi pengetahuan dalam IPM, "
+        "bukan keseluruhan nilai IPM."
+    )
+
+# =========================================================
+# KPI
+# =========================================================
+st.subheader("Ringkasan Indikator")
+kpi_cols = st.columns(4)
+for col_ui, key in zip(kpi_cols, NAMA):
+    ringkas = ringkasan(data_analisis_year, key)
+    if selected_province == "Semua provinsi":
+        nilai = ringkas["rata"]
+        keterangan = f"Rata-rata provinsi tersedia (n={ringkas['n']})"
+    else:
+        baris = data_analisis_focus
+        nilai = None if baris.empty else baris.iloc[0][key]
+        keterangan = selected_province
+    with col_ui:
+        col_ui.metric(NAMA[key], fmt(nilai))
+        col_ui.caption(keterangan)
+
+# =========================================================
+# TAB
+# =========================================================
+tab_ringkasan, tab_korelasi, tab_perbandingan, tab_data, tab_tentang = st.tabs(
+    ["Ringkasan", "Korelasi", "Perbandingan", "Data", "Tentang Data"]
+)
+
+# =========================================================
+# TAB RINGKASAN
+# =========================================================
+with tab_ringkasan:
+    st.subheader("Sebaran antarprovinsi")
+    metric = st.selectbox(
+        "Pilih indikator",
+        list(NAMA),
+        format_func=lambda key: NAMA[key],
+    )
+
+    chart_data = data_analisis_year[["provinsi", metric]].dropna().copy()
+    if selected_province != "Semua provinsi" and not chart_data.empty:
+        chart_data["warna"] = chart_data["provinsi"].apply(
+            lambda name: "Terpilih" if name == selected_province else "Lainnya"
+        )
+    else:
+        chart_data["warna"] = "Provinsi"
+
+    if chart_data.empty:
+        st.info("Belum ada data untuk indikator ini pada tahun terpilih.")
+    else:
+        # Kunci kategori berdasarkan nilai. Sorotan warna tidak mengubah ranking.
+        urutan = chart_data.sort_values(metric, ascending=True, kind="stable")
+        daftar_urutan = urutan["provinsi"].tolist()
+        fig_rank = px.bar(
+            urutan,
+            x=metric,
+            y="provinsi",
+            orientation="h",
+            color="warna",
+            category_orders={"provinsi": daftar_urutan},
+            color_discrete_map={
+                "Terpilih": WARNA["sorot"],
+                "Lainnya": WARNA["utama"],
+                "Provinsi": WARNA["utama"],
+            },
+            labels={metric: NAMA[metric], "provinsi": "", "warna": ""},
+            title=f"{NAMA[metric]} menurut Provinsi, {year}",
+            height=max(550, 22 * len(urutan)),
+            hover_data={"warna": False},
+        )
+        fig_rank.update_layout(showlegend=False)
+        fig_rank.update_yaxes(
+            categoryorder="array",
+            categoryarray=daftar_urutan,
+        )
+        st.plotly_chart(grafik_tema(fig_rank), use_container_width=True)
+
+    st.caption(
+        "Urutan batang ditentukan oleh nilai indikator, bukan oleh provinsi "
+        "yang dipilih. Warna oranye hanya berfungsi sebagai penanda."
+    )
 
     st.divider()
-    st.subheader('Perubahan dari tahun ke tahun')
-    trend_metric = st.selectbox('Indikator untuk tren', list(NAMA), index=0, format_func=lambda k: NAMA[k], key='trend_metric')
-    if selected_province == 'Semua provinsi':
-        trend = data_all.groupby('tahun', as_index=False)[trend_metric].mean()
-        title = 'Rata-rata sederhana provinsi yang memiliki data'
+    st.subheader("Perubahan dari tahun ke tahun")
+    trend_metric = st.selectbox(
+        "Indikator untuk tren",
+        list(NAMA),
+        index=0,
+        format_func=lambda key: NAMA[key],
+        key="trend_metric",
+    )
+
+    if selected_province == "Semua provinsi":
+        trend = data_analisis_all.groupby("tahun", as_index=False)[trend_metric].mean()
+        judul_tren = "Rata-rata sederhana provinsi yang memiliki data"
     else:
-        trend = data_all[data_all['provinsi'] == selected_province][['tahun', trend_metric]].copy()
-        title = selected_province
+        trend = data_analisis_all[
+            data_analisis_all["provinsi"] == selected_province
+        ][["tahun", trend_metric]].copy()
+        judul_tren = selected_province
+
     trend = trend.dropna(subset=[trend_metric])
-    if len(trend) >= 1:
-        fig_trend = px.line(trend, x='tahun', y=trend_metric, markers=True, labels={'tahun': 'Tahun', trend_metric: NAMA[trend_metric]}, title=f'Tren {NAMA[trend_metric]} · {title}')
+    if trend.empty:
+        st.info("Belum ada data tren yang dapat ditampilkan.")
+    else:
+        fig_trend = px.line(
+            trend,
+            x="tahun",
+            y=trend_metric,
+            markers=True,
+            labels={"tahun": "Tahun", trend_metric: NAMA[trend_metric]},
+            title=f"Tren {NAMA[trend_metric]} · {judul_tren}",
+        )
         fig_trend.update_xaxes(dtick=1)
         st.plotly_chart(grafik_tema(fig_trend), use_container_width=True)
-    else:
-        st.info('Belum ada rangkaian data yang cukup untuk ditampilkan.')
 
-    # Highest / lowest for poverty when available
-    poverty_summary = ringkasan(df_year, 'kemiskinan_maret')
-    st.divider()
-    st.subheader('Sorotan Kemiskinan')
-    if poverty_summary['n']:
-        c1, c2, c3 = st.columns(3)
-        c1.metric('Rata-rata provinsi tersedia', fmt(poverty_summary['rata'], '%'))
-        c2.metric('Tertinggi', f"{poverty_summary['tertinggi'][0]} · {poverty_summary['tertinggi'][1]:.2f}%")
-        c3.metric('Terendah', f"{poverty_summary['terendah'][0]} · {poverty_summary['terendah'][1]:.2f}%")
-    st.caption('Angka kemiskinan menggunakan Susenas Maret. Rata-rata pada dashboard adalah rata-rata sederhana antarprovinsi, bukan angka nasional BPS.')
-
-    st.divider()
-    st.subheader('Peta Kemiskinan Indonesia')
-    geo_path = Path(__file__).parent / 'data' / 'geo' / 'indonesia_provinsi_bersih.geojson'
-    if geo_path.exists():
-        try:
-            from fitur_tambahan import peta_kemiskinan
-            deck = peta_kemiskinan(df_year, geo_path)
-            if deck is not None:
-                st.pydeck_chart(deck, use_container_width=True, height=570)
-                st.caption(f'Peta menunjukkan kemiskinan Maret {year}. Area abu-abu berarti nilainya belum tersedia.')
-            else:
-                st.info('Belum ada data untuk peta pada tahun terpilih.')
-        except Exception as exc:
-            st.warning(f'Peta tidak dapat dimuat: {exc}')
-    else:
-        st.info('File GeoJSON belum ada pada paket ini. Letakkan `indonesia_provinsi_bersih.geojson` di folder `data/geo/` untuk mengaktifkan peta.')
-
-with tab2:
-    st.subheader('Korelasi antarindikator')
-    indicators = list(NAMA)
-    corr_data = df_year[indicators].corr(min_periods=3)
-    corr_labels = [NAMA[k] for k in indicators]
-    corr_data.index = corr_labels
-    corr_data.columns = corr_labels
-    fig_corr = px.imshow(
-        corr_data, text_auto='.2f', color_continuous_scale='RdBu_r',
-        zmin=-1, zmax=1, aspect='auto', title=f'Korelasi Pearson antarindikator · {year}',
+    st.caption(
+        "Rata-rata tren merupakan rata-rata sederhana provinsi yang memiliki "
+        "data pada tahun tersebut, bukan angka nasional resmi BPS."
     )
-    fig_corr.update_layout(height=500, coloraxis_colorbar_title='r')
-    st.plotly_chart(grafik_tema(fig_corr), use_container_width=True)
-    st.caption('Korelasi dihitung dari provinsi yang memiliki kedua nilai. Korelasi bukan sebab-akibat; perbedaan cakupan wilayah dan data kosong dapat memengaruhi hasil.')
 
     st.divider()
-    left, right = st.columns(2)
-    x = left.selectbox('Sumbu X', indicators, index=1, format_func=lambda k: NAMA[k])
-    y = right.selectbox('Sumbu Y', indicators, index=0, format_func=lambda k: NAMA[k])
-    if x == y:
-        st.warning('Pilih dua indikator yang berbeda.')
+    st.subheader("Sorotan Kemiskinan")
+    ringkas_miskin = ringkasan(data_analisis_year, "kemiskinan")
+    if ringkas_miskin["n"] > 0:
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Rata-rata provinsi tersedia", fmt(ringkas_miskin["rata"], "%"))
+        if ringkas_miskin["tertinggi"][0] is not None:
+            c2.metric(
+                "Tertinggi",
+                f"{ringkas_miskin['tertinggi'][0]} · {ringkas_miskin['tertinggi'][1]:.2f}%",
+            )
+            c3.metric(
+                "Terendah",
+                f"{ringkas_miskin['terendah'][0]} · {ringkas_miskin['terendah'][1]:.2f}%",
+            )
     else:
-        r, n = hitung_korelasi(df_year, x, y)
-        scatter_data = df_year[['provinsi', x, y]].dropna().copy()
-        if selected_province != 'Semua provinsi':
-            scatter_data['warna'] = scatter_data['provinsi'].apply(lambda p: 'Terpilih' if p == selected_province else 'Lainnya')
+        st.info("Data kemiskinan Maret belum tersedia pada tahun ini.")
+    st.caption(
+        "Angka kemiskinan menggunakan Susenas Maret. Rata-rata ini adalah "
+        "rata-rata sederhana antarprovinsi yang memiliki data."
+    )
+
+    st.divider()
+    st.subheader("Peta Kemiskinan Indonesia")
+    geo_path = (
+        Path(__file__).parent
+        / "data"
+        / "geo"
+        / "indonesia_provinsi_bersih.geojson"
+    )
+    if geo_path.exists():
+        st.info(
+            "GeoJSON tersedia, tetapi peta perlu disesuaikan dengan struktur "
+            "data multi-tahun sebelum ditampilkan agar nilai tahun tidak tertukar."
+        )
+    else:
+        st.info(
+            "Peta belum aktif karena file GeoJSON belum tersedia di "
+            "`data/geo/indonesia_provinsi_bersih.geojson`."
+        )
+
+# =========================================================
+# TAB KORELASI DAN PENJELASAN HEATMAP
+# =========================================================
+with tab_korelasi:
+    st.subheader("Hubungan antarindikator")
+    st.write(
+        "Heatmap ini membantu melihat apakah dua indikator cenderung "
+        "bergerak searah atau berlawanan pada provinsi-provinsi yang diamati."
+    )
+
+    indicator_keys = list(NAMA)
+    corr_matrix = data_analisis_year[indicator_keys].corr(min_periods=3)
+    corr_labels = [NAMA[key] for key in indicator_keys]
+    corr_matrix.index = corr_labels
+    corr_matrix.columns = corr_labels
+
+    fig_heatmap = px.imshow(
+        corr_matrix,
+        text_auto=".2f",
+        color_continuous_scale="RdBu_r",
+        zmin=-1,
+        zmax=1,
+        aspect="auto",
+        title=f"Heatmap Korelasi Pearson · {year}",
+        labels={"color": "Korelasi (r)"},
+    )
+    fig_heatmap.update_layout(
+        height=520,
+        coloraxis_colorbar=dict(
+            title="Korelasi (r)",
+            tickvals=[-1, -0.5, 0, 0.5, 1],
+        ),
+    )
+    st.plotly_chart(grafik_tema(fig_heatmap), use_container_width=True)
+
+    # Penjelasan dengan label warna yang sesuai RdBu_r:
+    # negatif = biru, mendekati nol = putih, positif = merah.
+    c1, c2, c3 = st.columns(3)
+    c1.markdown(
+        "**Biru: hubungan negatif**  \n"
+        "Ketika satu indikator lebih tinggi, indikator lain cenderung lebih rendah."
+    )
+    c2.markdown(
+        "**Putih/pucat: hubungan lemah**  \n"
+        "Tidak terlihat pola hubungan linear yang kuat."
+    )
+    c3.markdown(
+        "**Merah: hubungan positif**  \n"
+        "Ketika satu indikator lebih tinggi, indikator lain cenderung ikut lebih tinggi."
+    )
+
+    with st.expander("Cara membaca angka pada heatmap", expanded=True):
+        st.markdown(
+            """
+            - **Mendekati +1:** hubungan positif semakin kuat.
+            - **Mendekati -1:** hubungan negatif semakin kuat.
+            - **Mendekati 0:** hubungan linear semakin lemah atau tidak tampak.
+            - **Diagonal bernilai 1:** indikator dibandingkan dengan dirinya sendiri.
+
+            **Contoh:** nilai korelasi `+0,80` menunjukkan hubungan positif
+            yang kuat. Nilai `-0,80` menunjukkan hubungan negatif yang kuat.
+            Nilai `+0,05` menunjukkan hubungan linear yang sangat lemah.
+
+            Korelasi tidak membuktikan bahwa satu indikator menyebabkan
+            perubahan indikator lainnya. Hasil juga dipengaruhi jumlah
+            provinsi yang memiliki data lengkap.
+            """
+        )
+
+    # Jumlah observasi yang tersedia pada setiap pasangan indikator.
+    valid = data_analisis_year[indicator_keys].notna().astype(int)
+    jumlah_pasangan = valid.T.dot(valid)
+    jumlah_pasangan.index = corr_labels
+    jumlah_pasangan.columns = corr_labels
+    with st.expander("Jumlah provinsi yang dihitung pada setiap pasangan indikator"):
+        st.dataframe(jumlah_pasangan, use_container_width=True)
+        st.caption(
+            "Jumlah dapat berbeda antar pasangan karena sebagian nilai "
+            "tahun/wilayah belum tersedia."
+        )
+
+    st.divider()
+    st.subheader("Lihat hubungan dua indikator")
+    left, right = st.columns(2)
+    x = left.selectbox(
+        "Indikator sumbu X",
+        indicator_keys,
+        index=1,
+        format_func=lambda key: NAMA[key],
+    )
+    y = right.selectbox(
+        "Indikator sumbu Y",
+        indicator_keys,
+        index=0,
+        format_func=lambda key: NAMA[key],
+    )
+
+    if x == y:
+        st.warning("Pilih dua indikator yang berbeda.")
+    else:
+        r, n = hitung_korelasi(data_analisis_year, x, y)
+        scatter_data = data_analisis_year[["provinsi", x, y]].dropna().copy()
+        if selected_province != "Semua provinsi" and not scatter_data.empty:
+            scatter_data["warna"] = scatter_data["provinsi"].apply(
+                lambda name: "Terpilih" if name == selected_province else "Lainnya"
+            )
         else:
-            scatter_data['warna'] = 'Provinsi'
+            scatter_data["warna"] = "Provinsi"
+
         if not scatter_data.empty:
             fig_scatter = px.scatter(
-                scatter_data, x=x, y=y, color='warna', hover_name='provinsi',
-                color_discrete_map={'Terpilih': WARNA['sorot'], 'Lainnya': WARNA['utama'], 'Provinsi': WARNA['utama']},
-                labels={x: NAMA[x], y: NAMA[y], 'warna': ''},
-                title=f'{NAMA[y]} terhadap {NAMA[x]} · {year}', height=540,
+                scatter_data,
+                x=x,
+                y=y,
+                color="warna",
+                hover_name="provinsi",
+                color_discrete_map={
+                    "Terpilih": WARNA["sorot"],
+                    "Lainnya": WARNA["utama"],
+                    "Provinsi": WARNA["utama"],
+                },
+                labels={x: NAMA[x], y: NAMA[y], "warna": ""},
+                title=f"{NAMA[y]} terhadap {NAMA[x]} · {year}",
+                height=540,
             )
             fig_scatter.update_traces(marker=dict(size=10))
             fig_scatter.update_layout(showlegend=False)
             st.plotly_chart(grafik_tema(fig_scatter), use_container_width=True)
-        if r is None or pd.isna(r):
-            st.info(f'Korelasi belum dapat dihitung (n={n}).')
+
+        if r is None:
+            st.info(f"Korelasi belum dapat dihitung dengan {n} pasangan data.")
         else:
-            st.metric('Koefisien korelasi Pearson (r)', f'{r:.3f}')
-            st.write(f'{interpretasi(r)} (n = {n} provinsi).')
+            st.metric("Koefisien korelasi Pearson (r)", f"{r:.3f}")
+            st.write(f"{interpretasi(r)} Jumlah pasangan data: {n} provinsi.")
 
-with tab3:
-    st.subheader(f'Data Provinsi · {year}')
-    search = st.text_input('Cari provinsi')
-    table = df_year.copy()
-    if search:
-        table = table[table['provinsi'].str.contains(search, case=False, na=False)]
-    show_cols = ['provinsi', 'kemiskinan_maret', 'ipm', 'tpt_agustus', 'rls_25plus', 'status_wilayah', 'catatan']
-    rename_map = {k: NAMA[k] for k in NAMA}
-    st.dataframe(table[show_cols].rename(columns=rename_map), hide_index=True, use_container_width=True)
-    st.download_button(
-        'Unduh data tahun terpilih (CSV)',
-        data=table.to_csv(index=False).encode('utf-8-sig'),
-        file_name=f'data_kemiskinan_{year}.csv',
-        mime='text/csv',
+# =========================================================
+# TAB PERBANDINGAN PROVINSI DAN TAHUN (REVISI NO. 3)
+# =========================================================
+with tab_perbandingan:
+    st.subheader("Bandingkan provinsi dan tahun")
+    st.write(
+        "Pilih indikator, beberapa provinsi, dan tahun yang ingin dibandingkan. "
+        "Grafik batang membandingkan nilai antarprovinsi pada setiap tahun, "
+        "sedangkan grafik garis memperlihatkan perubahannya dari waktu ke waktu."
     )
-    st.download_button(
-        'Unduh seluruh seri 2022–2024 (CSV)',
-        data=data_all.to_csv(index=False).encode('utf-8-sig'),
-        file_name='data_dashboard_2022_2024.csv',
-        mime='text/csv',
+
+    semua_provinsi = sorted(data_all["provinsi"].dropna().unique().tolist())
+    pilihan_awal = [
+        name for name in ["DI Yogyakarta", "Jawa Tengah", "Jawa Timur"]
+        if name in semua_provinsi
+    ]
+
+    col_metric, col_years = st.columns([1, 1])
+    with col_metric:
+        compare_metric = st.selectbox(
+            "Indikator yang dibandingkan",
+            list(NAMA),
+            format_func=lambda key: NAMA[key],
+            key="compare_metric",
+        )
+    with col_years:
+        compare_years = st.multiselect(
+            "Pilih tahun",
+            available_years,
+            default=available_years,
+            key="compare_years",
+        )
+
+    compare_provinces = st.multiselect(
+        "Pilih provinsi (disarankan 2–6 agar grafik mudah dibaca)",
+        semua_provinsi,
+        default=pilihan_awal,
+        key="compare_provinces",
     )
-    st.caption('Nilai kosong berarti data belum tersedia atau belum dapat dibandingkan pada batas provinsi saat itu; bukan nol.')
 
-with tab4:
-    st.subheader('Tentang Data')
-    st.markdown('''
-**Sumber:** Badan Pusat Statistik (BPS), publikasi statistik provinsi dan publikasi Indeks Pembangunan Manusia.
+    if not compare_years:
+        st.warning("Pilih minimal satu tahun untuk dibandingkan.")
+    elif not compare_provinces:
+        st.warning("Pilih minimal satu provinsi untuk dibandingkan.")
+    else:
+        compare_data = data_analisis_all[
+            data_analisis_all["tahun"].isin(compare_years)
+            & data_analisis_all["provinsi"].isin(compare_provinces)
+        ][["tahun", "provinsi", compare_metric]].dropna().copy()
 
-**Periode yang dipakai:**
-- **Kemiskinan:** Maret, berdasarkan Susenas.
-- **TPT:** Agustus, berdasarkan Sakernas.
-- **IPM:** tahunan.
-- **RLS:** komponen IPM untuk penduduk usia 25 tahun ke atas.
+        if compare_data.empty:
+            st.info("Tidak ada data untuk kombinasi provinsi, tahun, dan indikator tersebut.")
+        else:
+            compare_data["tahun_label"] = compare_data["tahun"].astype(str)
+            urutan_tahun_label = [str(item) for item in sorted(compare_years)]
 
-**Definisi indikator:**
-- **Kemiskinan:** persentase penduduk yang berada di bawah garis kemiskinan.
-- **IPM:** indeks pembangunan manusia yang merangkum dimensi kesehatan, pengetahuan, dan standar hidup layak.
-- **TPT:** persentase pengangguran terhadap jumlah angkatan kerja.
-- **RLS 25+:** rata-rata tahun pendidikan formal yang telah ditempuh penduduk usia 25 tahun ke atas.
-
-**Catatan metodologis:**
-- Dataset berbentuk 38 provinsi × 3 tahun (114 baris). Data yang belum tersedia ditulis kosong/NA, bukan nol dan bukan hasil estimasi.
-- Beberapa data 2022 masih berada pada cakupan wilayah sebelum pemekaran provinsi di Tanah Papua. Baris Papua pra-pemekaran diberi catatan agar tidak dianggap sepenuhnya sebanding dengan 2024.
-- TPT 2022 berasal dari tabel 34 provinsi; empat provinsi hasil pemekaran tidak diisi dengan angka hasil pembagian/estimasi.
-- Rata-rata pada dashboard adalah rata-rata sederhana dari provinsi yang memiliki nilai, bukan angka nasional resmi BPS.
-- Korelasi menunjukkan hubungan linear, bukan sebab-akibat.
-
-**Unggah data:** CSV yang diunggah hanya berlaku untuk sesi Streamlit saat ini. Untuk menyimpan unggahan secara permanen, aplikasi perlu dihubungkan ke penyimpanan persisten seperti database atau object storage.
-
-Rincian sumber publikasi dan tabel ada pada file `SUMBER_DATA.md` di paket proyek.
-''')
+            st.markdown("**Perbandingan nilai antarprovinsi pada tiap tahun**")
+            fig_compare_bar = px.bar(
+                compare_data,
+                x="tahun_label",
+                y=compare_metric,
+                color="provinsi",
+                barmode="group",
+                category_orders={"tahun_label": urutan_tahun_label},
+                labels={
+                    "tahun_label": "Tahun",
+                    compare_metric: NAMA[compare_metric],
+                
