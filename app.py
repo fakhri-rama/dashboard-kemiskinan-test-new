@@ -89,98 +89,6 @@ def grafik_tema(fig):
     return fig
 
 
-def gaya_tabel(frame, precision=2):
-    """Menerapkan warna tema dan format angka pada tabel."""
-    warna_sel = warna_panel
-    warna_font = warna_teks
-    warna_garis = warna_border
-
-    return (
-        frame.style
-        .format(precision=precision, na_rep="—")
-        .set_properties(
-            **{
-                "background-color": warna_sel,
-                "color": warna_font,
-                "border-color": warna_garis,
-            }
-        )
-        .set_table_styles(
-            [
-                {
-                    "selector": "table",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("color", warna_font),
-                        ("border-collapse", "collapse"),
-                    ],
-                },
-                {
-                    "selector": "thead th",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("color", warna_font),
-                        ("border-color", warna_garis),
-                        ("font-weight", "700"),
-                    ],
-                },
-                {
-                    "selector": "th.col_heading",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("color", warna_font),
-                        ("border-color", warna_garis),
-                    ],
-                },
-                {
-                    "selector": "th.row_heading",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("color", warna_font),
-                        ("border-color", warna_garis),
-                        ("font-weight", "600"),
-                    ],
-                },
-                {
-                    "selector": "th.blank",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("border-color", warna_garis),
-                    ],
-                },
-                {
-                    "selector": "tbody td",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("color", warna_font),
-                        ("border-color", warna_garis),
-                    ],
-                },
-                {
-                    "selector": "tbody th",
-                    "props": [
-                        ("background-color", warna_sel),
-                        ("color", warna_font),
-                        ("border-color", warna_garis),
-                    ],
-                },
-            ],
-            overwrite=False,
-        )
-    )
-
-
-def pilih_indikator(label, key=None, index=0):
-    """Komponen pilihan indikator yang seragam di seluruh dashboard."""
-    return st.selectbox(
-        label,
-        options=list(NAMA.keys()),
-        index=index,
-        format_func=lambda item: NAMA[item],
-        key=key,
-    )
-
-
 # =========================================================
 # DATA MULTI-TAHUN DAN INPUT CSV (FITUR NO. 1 DIPERTAHANKAN)
 # =========================================================
@@ -326,7 +234,11 @@ tab_ringkasan, tab_korelasi, tab_perbandingan, tab_data, tab_tentang = st.tabs(
 # =========================================================
 with tab_ringkasan:
     st.subheader("Sebaran antarprovinsi")
-    metric = pilih_indikator("Pilih indikator")
+    metric = st.selectbox(
+        "Pilih indikator",
+        list(NAMA),
+        format_func=lambda key: NAMA[key],
+    )
 
     chart_data = data_analisis_year[["provinsi", metric]].dropna().copy()
     if selected_province != "Semua provinsi" and not chart_data.empty:
@@ -527,8 +439,9 @@ with tab_korelasi:
     jumlah_pasangan.columns = corr_labels
     with st.expander("Jumlah provinsi yang dihitung pada setiap pasangan indikator"):
         st.dataframe(
-            gaya_tabel(jumlah_pasangan, precision=0),
+            jumlah_pasangan,
             use_container_width=True,
+            theme="dark" if mode_gelap else "light",
         )
         st.caption(
             "Jumlah dapat berbeda antar pasangan karena sebagian nilai "
@@ -540,13 +453,13 @@ with tab_korelasi:
     left, right = st.columns(2)
     x = left.selectbox(
         "Indikator sumbu X",
-        options=indicator_keys,
+        indicator_keys,
         index=1,
         format_func=lambda key: NAMA[key],
     )
     y = right.selectbox(
         "Indikator sumbu Y",
-        options=indicator_keys,
+        indicator_keys,
         index=0,
         format_func=lambda key: NAMA[key],
     )
@@ -608,8 +521,10 @@ with tab_perbandingan:
 
     col_metric, col_years = st.columns([1, 1])
     with col_metric:
-        compare_metric = pilih_indikator(
+        compare_metric = st.selectbox(
             "Indikator yang dibandingkan",
+            list(NAMA),
+            format_func=lambda key: NAMA[key],
             key="compare_metric",
         )
     with col_years:
@@ -699,8 +614,9 @@ with tab_perbandingan:
             )
             pivot_compare.columns = [str(col) for col in pivot_compare.columns]
             st.dataframe(
-                gaya_tabel(pivot_compare),
+                pivot_compare,
                 use_container_width=True,
+                theme="dark" if mode_gelap else "light",
             )
 
             st.download_button(
@@ -762,20 +678,11 @@ with tab_data:
             "rls_25plus": NAMA["rls"],
         }
     )
-    # Pembulatan hanya untuk tampilan tabel, bukan untuk dataset atau CSV unduhan.
-    kolom_numerik_tampilan = [
-        NAMA["kemiskinan"],
-        NAMA["ipm"],
-        NAMA["tpt"],
-        NAMA["rls"],
-    ]
-    tabel_tampil[kolom_numerik_tampilan] = (
-        tabel_tampil[kolom_numerik_tampilan].round(2)
-    )
     st.dataframe(
-        gaya_tabel(tabel_tampil),
+        tabel_tampil,
         hide_index=True,
         use_container_width=True,
+        theme="dark" if mode_gelap else "light",
     )
 
     st.download_button(
